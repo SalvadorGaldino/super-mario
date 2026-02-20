@@ -7,7 +7,7 @@ from . import flashing_coin
 
 
 class Character(pg.sprite.Sprite):
-    """Parent class for all characters used for the overhead level info"""
+    """Classe pai para personagens usados no painel superior"""
     def __init__(self, image):
         super(Character, self).__init__()
         self.image = image
@@ -15,8 +15,8 @@ class Character(pg.sprite.Sprite):
 
 
 class OverheadInfo(object):
-    """Class for level information like score, coin total,
-        and time remaining"""
+    """Informações do topo da tela (HUD)"""
+
     def __init__(self, game_info, state):
         self.sprite_sheet = setup.GFX['text_images']
         self.coin_total = game_info[c.COIN_TOTAL]
@@ -42,10 +42,10 @@ class OverheadInfo(object):
 
 
     def create_image_dict(self):
-        """Creates the initial images for the score"""
         self.image_dict = {}
         image_list = []
 
+        # números e letras
         image_list.append(self.get_image(3, 230, 7, 7))
         image_list.append(self.get_image(12, 230, 7, 7))
         image_list.append(self.get_image(19, 230, 7, 7))
@@ -63,6 +63,7 @@ class OverheadInfo(object):
         image_list.append(self.get_image(107, 230, 7, 7))
         image_list.append(self.get_image(115, 230, 7, 7))
         image_list.append(self.get_image(123, 230, 7, 7))
+
         image_list.append(self.get_image(3, 238, 7, 7))
         image_list.append(self.get_image(11, 238, 7, 7))
         image_list.append(self.get_image(20, 238, 7, 7))
@@ -79,16 +80,15 @@ class OverheadInfo(object):
         image_list.append(self.get_image(108, 238, 7, 7))
         image_list.append(self.get_image(115, 238, 7, 7))
         image_list.append(self.get_image(123, 238, 7, 7))
+
         image_list.append(self.get_image(3, 246, 7, 7))
         image_list.append(self.get_image(11, 246, 7, 7))
         image_list.append(self.get_image(20, 246, 7, 7))
         image_list.append(self.get_image(27, 246, 7, 7))
-        image_list.append(self.get_image(48, 248, 7, 7))
 
+        image_list.append(self.get_image(48, 248, 7, 7))
         image_list.append(self.get_image(68, 249, 6, 2))
         image_list.append(self.get_image(75, 247, 6, 6))
-
-
 
         character_string = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ -*'
 
@@ -97,367 +97,254 @@ class OverheadInfo(object):
 
 
     def get_image(self, x, y, width, height):
-        """Extracts image from sprite sheet"""
         image = pg.Surface([width, height])
         rect = image.get_rect()
 
         image.blit(self.sprite_sheet, (0, 0), (x, y, width, height))
         image.set_colorkey((92, 148, 252))
-        image = pg.transform.scale(image,
-                                   (int(rect.width*2.9),
-                                    int(rect.height*2.9)))
+        image = pg.transform.scale(
+            image,
+            (int(rect.width * 2.9),
+             int(rect.height * 2.9))
+        )
         return image
 
 
     def create_score_group(self):
-        """Creates the initial empty score (000000)"""
         self.score_images = []
         self.create_label(self.score_images, '000000', 75, 55)
 
 
+    # ===============================
+    # HUD EM PORTUGUÊS + NOME FIXO
+    # ===============================
     def create_info_labels(self):
-        """Creates the labels that describe each info"""
-        self.mario_label = []
+        self.player_label = []
         self.world_label = []
         self.time_label = []
         self.stage_label = []
 
+        # NOME FIXO NA HUD
+        self.create_label(self.player_label, 'SALVADOR GALDINO', 55, 30)
 
-        self.create_label(self.mario_label, 'MARIO', 75, 30)
-        self.create_label(self.world_label, 'WORLD', 450, 30)
-        self.create_label(self.time_label, 'TIME', 625, 30)
+        # TEXTOS TRADUZIDOS
+        self.create_label(self.world_label, 'MUNDO', 450, 30)
+        self.create_label(self.time_label, 'TEMPO', 625, 30)
         self.create_label(self.stage_label, '1-1', 472, 55)
 
-        self.label_list = [self.mario_label,
-                           self.world_label,
-                           self.time_label,
-                           self.stage_label]
+        self.label_list = [
+            self.player_label,
+            self.world_label,
+            self.time_label,
+            self.stage_label
+        ]
 
 
     def create_load_screen_labels(self):
-        """Creates labels for the center info of a load screen"""
+        """Tela de carregamento entre fases"""
         world_label = []
         number_label = []
 
-        self.create_label(world_label, 'WORLD', 280, 200)
+        self.create_label(world_label, 'MUNDO', 280, 200)
         self.create_label(number_label, '1-1', 430, 200)
 
         self.center_labels = [world_label, number_label]
 
 
-    def create_countdown_clock(self):
-        """Creates the count down clock for the level"""
-        self.count_down_images = []
-        self.create_label(self.count_down_images, str(self.time), 645, 55)
-
-
-    def create_label(self, label_list, string, x, y):
-        """Creates a label (WORLD, TIME, MARIO)"""
-        for letter in string:
-            label_list.append(Character(self.image_dict[letter]))
-
-        self.set_label_rects(label_list, x, y)
-
-
-    def set_label_rects(self, label_list, x, y):
-        """Set the location of each individual character"""
-        for i, letter in enumerate(label_list):
-            letter.rect.x = x + ((letter.rect.width + 3) * i)
-            letter.rect.y = y
-            if letter.image == self.image_dict['-']:
-                letter.rect.y += 7
-                letter.rect.x += 2
-
-
-    def create_coin_counter(self):
-        """Creates the info that tracks the number of coins Mario collects"""
-        self.coin_count_images = []
-        self.create_label(self.coin_count_images, '*00', 300, 55)
-
-
-    def create_flashing_coin(self):
-        """Creates the flashing coin next to the coin total"""
-        self.flashing_coin = flashing_coin.Coin(280, 53)
-
-
-    def create_mario_image(self):
-        """Get the mario image"""
-        self.life_times_image = self.get_image(75, 247, 6, 6)
-        self.life_times_rect = self.life_times_image.get_rect(center=(378, 295))
-        self.life_total_label = []
-        self.create_label(self.life_total_label, str(self.total_lives),
-                          450, 285)
-
-        self.sprite_sheet = setup.GFX['mario_bros']
-        self.mario_image = self.get_image(178, 32, 12, 16)
-        self.mario_rect = self.mario_image.get_rect(center=(320, 290))
-
-
-    def create_game_over_label(self):
-        """Create the label for the GAME OVER screen"""
-        game_label = []
-        over_label = []
-
-        self.create_label(game_label, 'GAME', 280, 300)
-        self.create_label(over_label, 'OVER', 400, 300)
-
-        self.game_over_label = [game_label, over_label]
-
-
-    def create_time_out_label(self):
-        """Create the label for the time out screen"""
-        time_out_label = []
-
-        self.create_label(time_out_label, 'TIME OUT', 290, 310)
-        self.time_out_label = [time_out_label]
-
-
     def create_main_menu_labels(self):
-        """Create labels for the MAIN MENU screen"""
+        """Menu principal traduzido com créditos"""
         player_one_game = []
         player_two_game = []
         top = []
         top_score = []
+        credit1 = []
+        credit2 = []
 
-        self.create_label(player_one_game, '1 PLAYER GAME', 272, 360)
-        self.create_label(player_two_game, '2 PLAYER GAME', 272, 405)
+        self.create_label(player_one_game, '1 JOGADOR', 272, 360)
+        self.create_label(player_two_game, '2 JOGADORES', 272, 405)
         self.create_label(top, 'TOP - ', 290, 465)
         self.create_label(top_score, '000000', 400, 465)
 
-        self.main_menu_labels = [player_one_game, player_two_game,
-                                 top, top_score]
+        # Créditos do desenvolvedor
+        self.create_label(credit1, 'DESENVOLVIDO POR', 230, 520)
+        self.create_label(credit2, 'SALVADOR GALDINO', 230, 550)
+
+        self.main_menu_labels = [
+            player_one_game,
+            player_two_game,
+            top,
+            top_score,
+            credit1,
+            credit2
+        ]
 
 
-    def update(self, level_info, mario=None):
-        """Updates all overhead info"""
-        self.mario = mario
-        self.handle_level_state(level_info)
+    # ===============================
+    # FUNÇÕES PADRÃO DO PROJETO
+    # ===============================
+    def create_label(self, label_list, string, x, y):
+        """Cria uma lista de sprites de caracteres para exibir texto na tela"""
+        for i, char in enumerate(string):
+            if char == ' ':
+                continue
+
+            image = self.image_dict.get(char.upper())
+
+            if image:
+                rect = image.get_rect()
+                rect.x = x + (i * rect.width)
+                rect.y = y
+
+                label_list.append(Character(image))
+                label_list[-1].rect = rect
 
 
-    def handle_level_state(self, level_info):
-        """Updates info based on what state the game is in"""
-        if self.state == c.MAIN_MENU:
-            self.score = level_info[c.SCORE]
-            self.update_score_images(self.score_images, self.score)
-            self.update_score_images(self.main_menu_labels[3], self.top_score)
-            self.update_coin_total(level_info)
-            self.flashing_coin.update(level_info[c.CURRENT_TIME])
+    def create_countdown_clock(self):
+        """Cria o contador regressivo de tempo"""
+        self.time_images = []
+        self.time_counter = self.time
+        self.create_label(self.time_images, str(self.time_counter), 645, 55)
 
-        elif self.state == c.LOAD_SCREEN:
-            self.score = level_info[c.SCORE]
-            self.update_score_images(self.score_images, self.score)
-            self.update_coin_total(level_info)
 
-        elif self.state == c.LEVEL:
-            self.score = level_info[c.SCORE]
-            self.update_score_images(self.score_images, self.score)
-            if level_info[c.LEVEL_STATE] != c.FROZEN \
-                    and self.mario.state != c.WALKING_TO_CASTLE \
-                    and self.mario.state != c.END_OF_LEVEL_FALL \
-                    and not self.mario.dead:
-                self.update_count_down_clock(level_info)
-            self.update_coin_total(level_info)
-            self.flashing_coin.update(level_info[c.CURRENT_TIME])
+    def create_coin_counter(self):
+        """Cria o contador de moedas"""
+        self.coin_count_images = []
+        self.create_label(self.coin_count_images,
+                          'X' + str(self.coin_total).zfill(2), 338, 55)
 
-        elif self.state == c.TIME_OUT:
-            self.score = level_info[c.SCORE]
-            self.update_score_images(self.score_images, self.score)
-            self.update_coin_total(level_info)
 
-        elif self.state == c.GAME_OVER:
-            self.score = level_info[c.SCORE]
-            self.update_score_images(self.score_images, self.score)
-            self.update_coin_total(level_info)
+    def create_flashing_coin(self):
+        """Cria a moeda piscante ao lado do contador"""
+        self.flashing_coin = flashing_coin.Coin(310, 53)
 
-        elif self.state == c.FAST_COUNT_DOWN:
-            level_info[c.SCORE] += 50
-            self.score = level_info[c.SCORE]
-            self.update_count_down_clock(level_info)
-            self.update_score_images(self.score_images, self.score)
-            self.update_coin_total(level_info)
-            self.flashing_coin.update(level_info[c.CURRENT_TIME])
-            if self.time == 0:
-                self.state = c.END_OF_LEVEL
 
-        elif self.state == c.END_OF_LEVEL:
-            self.flashing_coin.update(level_info[c.CURRENT_TIME])
+    def create_mario_image(self):
+        """Cria a imagem de vidas do Mario na tela de carga"""
+        self.life_times_image = []
+        self.create_label(self.life_times_image,
+                          'X  ' + str(self.total_lives), 368, 290)
+
+
+    def create_game_over_label(self):
+        """Cria o label de FIM DE JOGO"""
+        self.game_over_label = []
+        self.create_label(self.game_over_label, 'FIM DE JOGO', 280, 300)
+
+
+    def create_time_out_label(self):
+        """Cria o label de TEMPO ESGOTADO"""
+        self.time_out_label = []
+        self.create_label(self.time_out_label, 'TEMPO ESGOTADO', 220, 300)
+
+
+    def update(self, level_info, *args):
+        """Atualiza as informações do HUD"""
+        self.current_time = level_info[c.CURRENT_TIME]
+        if c.SCORE in level_info:
+            self.update_score_images(self.score_images, level_info[c.SCORE])
+        if c.COIN_TOTAL in level_info:
+            self.update_coin_total(level_info[c.COIN_TOTAL])
+        self.flashing_coin.update(self.current_time)
+        self.update_count_down_clock()
+        self.handle_state_changes()
 
 
     def update_score_images(self, images, score):
-        """Updates what numbers are to be blitted for the score"""
-        index = len(images) - 1
-
-        for digit in reversed(str(score)):
-            rect = images[index].rect
-            images[index] = Character(self.image_dict[digit])
-            images[index].rect = rect
-            index -= 1
+        """Atualiza o placar na tela"""
+        score_string = str(score).zfill(6)
+        self.score_images = []
+        self.create_label(self.score_images, score_string, 75, 55)
 
 
-    def update_count_down_clock(self, level_info):
-        """Updates current time"""
-        if self.state == c.FAST_COUNT_DOWN:
-            self.time -= 1
-
-        elif (level_info[c.CURRENT_TIME] - self.current_time) > 400:
-            self.current_time = level_info[c.CURRENT_TIME]
-            self.time -= 1
-        self.count_down_images = []
-        self.create_label(self.count_down_images, str(self.time), 645, 55)
-        if len(self.count_down_images) < 2:
-            for i in range(2):
-                self.count_down_images.insert(0, Character(self.image_dict['0']))
-            self.set_label_rects(self.count_down_images, 645, 55)
-        elif len(self.count_down_images) < 3:
-            self.count_down_images.insert(0, Character(self.image_dict['0']))
-            self.set_label_rects(self.count_down_images, 645, 55)
+    def update_coin_total(self, total):
+        """Atualiza o total de moedas"""
+        if self.coin_total != total:
+            self.coin_total = total
+            self.coin_count_images = []
+            self.create_label(self.coin_count_images,
+                              'X' + str(self.coin_total).zfill(2), 338, 55)
 
 
-    def update_coin_total(self, level_info):
-        """Updates the coin total and adjusts label accordingly"""
-        self.coin_total = level_info[c.COIN_TOTAL]
+    def update_count_down_clock(self):
+        """Atualiza o relógio regressivo — diminui 1 a cada segundo"""
+        if self.state == c.LEVEL:
+            if not hasattr(self, 'clock_timer'):
+                self.clock_timer = self.current_time
 
-        coin_string = str(self.coin_total)
-        if len(coin_string) < 2:
-            coin_string = '*0' + coin_string
-        elif len(coin_string) > 2:
-            coin_string = '*00'
-        else:
-            coin_string = '*' + coin_string
+            if (self.current_time - self.clock_timer) >= 1000:
+                if self.time > 0:
+                    self.time -= 1
+                self.clock_timer = self.current_time
+                self.time_images = []
+                self.create_label(self.time_images, str(self.time), 645, 55)
 
-        x = self.coin_count_images[0].rect.x
-        y = self.coin_count_images[0].rect.y
+        elif self.state == c.FAST_COUNT_DOWN:
+            # Contagem rápida ao entrar no castelo (soma pontos)
+            if not hasattr(self, 'fast_timer'):
+                self.fast_timer = self.current_time
 
-        self.coin_count_images = []
+            if (self.current_time - self.fast_timer) >= 50:
+                if self.time > 0:
+                    self.time -= 1
+                    self.fast_timer = self.current_time
+                    self.time_images = []
+                    self.create_label(self.time_images, str(self.time), 645, 55)
+                else:
+                    self.state = c.END_OF_LEVEL
 
-        self.create_label(self.coin_count_images, coin_string, x, y)
+
+    def handle_state_changes(self):
+        """Placeholder para mudanças de estado adicionais"""
+        pass
+
+
+    def check_if_time_out(self, level_info, mario):
+        """Verifica se o tempo acabou"""
+        if level_info.get(c.COUNT_DOWN, 1) == 0:
+            if mario.state != c.DEATH_JUMP:
+                mario.state = c.DEATH_JUMP
+                mario.y_vel = -11
 
 
     def draw(self, surface):
-        """Draws overhead info based on state"""
-        if self.state == c.MAIN_MENU:
-            self.draw_main_menu_info(surface)
-        elif self.state == c.LOAD_SCREEN:
-            self.draw_loading_screen_info(surface)
-        elif self.state == c.LEVEL:
-            self.draw_level_screen_info(surface)
+        """Desenha todos os elementos do HUD na tela"""
+        # Labels fixos (nome, mundo, tempo, fase)
+        for label in self.label_list:
+            for character in label:
+                surface.blit(character.image, character.rect)
+
+        # Placar
+        for character in self.score_images:
+            surface.blit(character.image, character.rect)
+
+        # Contador de moedas
+        for character in self.coin_count_images:
+            surface.blit(character.image, character.rect)
+
+        # Moeda piscante
+        surface.blit(self.flashing_coin.image, self.flashing_coin.rect)
+
+        # Relogio regressivo
+        for character in self.time_images:
+            surface.blit(character.image, character.rect)
+
+        # Telas especiais
+        if self.state == c.LOAD_SCREEN:
+            for label in self.center_labels:
+                for character in label:
+                    surface.blit(character.image, character.rect)
+            for character in self.life_times_image:
+                surface.blit(character.image, character.rect)
+
         elif self.state == c.GAME_OVER:
-            self.draw_game_over_screen_info(surface)
-        elif self.state == c.FAST_COUNT_DOWN:
-            self.draw_level_screen_info(surface)
-        elif self.state == c.END_OF_LEVEL:
-            self.draw_level_screen_info(surface)
+            for character in self.game_over_label:
+                surface.blit(character.image, character.rect)
+
         elif self.state == c.TIME_OUT:
-            self.draw_time_out_screen_info(surface)
-        else:
-            pass
+            for character in self.time_out_label:
+                surface.blit(character.image, character.rect)
 
-
-
-    def draw_main_menu_info(self, surface):
-        """Draws info for main menu"""
-        for info in self.score_images:
-            surface.blit(info.image, info.rect)
-
-        for label in self.main_menu_labels:
-            for letter in label:
-                surface.blit(letter.image, letter.rect)
-
-        for character in self.coin_count_images:
-            surface.blit(character.image, character.rect)
-
-        for label in self.label_list:
-            for letter in label:
-                surface.blit(letter.image, letter.rect)
-
-        surface.blit(self.flashing_coin.image, self.flashing_coin.rect)
-
-
-    def draw_loading_screen_info(self, surface):
-        """Draws info for loading screen"""
-        for info in self.score_images:
-            surface.blit(info.image, info.rect)
-
-        for word in self.center_labels:
-            for letter in word:
-                surface.blit(letter.image, letter.rect)
-
-        for word in self.life_total_label:
-            surface.blit(word.image, word.rect)
-
-        surface.blit(self.mario_image, self.mario_rect)
-        surface.blit(self.life_times_image, self.life_times_rect)
-
-        for character in self.coin_count_images:
-            surface.blit(character.image, character.rect)
-
-        for label in self.label_list:
-            for letter in label:
-                surface.blit(letter.image, letter.rect)
-
-        surface.blit(self.flashing_coin.image, self.flashing_coin.rect)
-
-
-    def draw_level_screen_info(self, surface):
-        """Draws info during regular game play"""
-        for info in self.score_images:
-            surface.blit(info.image, info.rect)
-
-        for digit in self.count_down_images:
-                surface.blit(digit.image, digit.rect)
-
-        for character in self.coin_count_images:
-            surface.blit(character.image, character.rect)
-
-        for label in self.label_list:
-            for letter in label:
-                surface.blit(letter.image, letter.rect)
-
-        surface.blit(self.flashing_coin.image, self.flashing_coin.rect)
-
-
-    def draw_game_over_screen_info(self, surface):
-        """Draws info when game over"""
-        for info in self.score_images:
-            surface.blit(info.image, info.rect)
-
-        for word in self.game_over_label:
-            for letter in word:
-                surface.blit(letter.image, letter.rect)
-
-        for character in self.coin_count_images:
-            surface.blit(character.image, character.rect)
-
-        for label in self.label_list:
-            for letter in label:
-                surface.blit(letter.image, letter.rect)
-
-        surface.blit(self.flashing_coin.image, self.flashing_coin.rect)
-
-
-    def draw_time_out_screen_info(self, surface):
-        """Draws info when on the time out screen"""
-        for info in self.score_images:
-            surface.blit(info.image, info.rect)
-
-        for word in self.time_out_label:
-            for letter in word:
-                surface.blit(letter.image, letter.rect)
-
-        for character in self.coin_count_images:
-            surface.blit(character.image, character.rect)
-
-        for label in self.label_list:
-            for letter in label:
-                surface.blit(letter.image, letter.rect)
-
-        surface.blit(self.flashing_coin.image, self.flashing_coin.rect)
-
-
-
-
-
-
-
-
-
+        elif self.state == c.MAIN_MENU:
+            for label in self.main_menu_labels:
+                for character in label:
+                    surface.blit(character.image, character.rect)
